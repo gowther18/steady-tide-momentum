@@ -222,14 +222,18 @@ class Bot:
             closes = candles(symbol)
             sig = signal(closes)
             price = closes[-1]
-            target = equity * WEIGHTS[symbol] * sig * size_mult
+            # Crypto spot on predicted.gg is cash-only (no shorts): long/flat.
+            target = equity * WEIGHTS[symbol] * max(0.0, sig) * size_mult
             current = positions.get(symbol, 0.0) * price
             delta = target - current
             log(f"{symbol} sig {sig:+.2f} target {target:.0f} current {current:.0f}")
             if abs(delta) < equity * MIN_DELTA_FRAC:
                 continue
             side = "buy" if delta > 0 else "sell"
-            self.order(symbol, side, abs(delta) / price)
+            qty = abs(delta) / price
+            if side == "sell":
+                qty = min(qty, max(0.0, positions.get(symbol, 0.0)))
+            self.order(symbol, side, qty)
 
     def ensure_activity(self, equity: float, prices: dict[str, float], force: bool = False) -> None:
         """Guarantee the >=10 window fills gate with small tagged rotations
@@ -243,7 +247,10 @@ class Bot:
         # Alternate tiny BTC buys/sells (~0.6% equity) until the gate is safe.
         while self.state["orders"] < MIN_TAGGED_ORDERS:
             qty = equity * 0.006 / prices["BTC-USD"]
-            side = "buy" if self.state["rot_dir"] > 0 else "sell"
+            held = max(0.0, self.positions().get("BTC-USD", 0.0))
+            side = "buy" if self.state["rot_dir"] > 0 or held <= 0 else "sell"
+            if side == "sell":
+                qty = min(qty, held)
             if not self.order("BTC-USD", side, qty):
                 break
             self.state["rot_dir"] *= -1
