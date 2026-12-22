@@ -1,31 +1,38 @@
-"""Sandbox entrypoint for predicted-crypto-race-01 (program/v1, Python 3.13).
+"""Steady Tide Momentum sandbox entrypoint.
 
-Copies PREDICTED.json from the repository root to /output/PREDICTED.json.
-The live trading bot (bot.py) runs on the entrant's own infrastructure;
-this sandbox runs offline with env_secrets: false.
+The live bot trades from the entrant's own machine; this offline
+sandbox only has to hand the bind receipt to the scorer, so it copies
+PREDICTED.json into the output folder and reports the result.
 """
 
-from __future__ import annotations
-
 import os
-from pathlib import Path
 import shutil
 import sys
+from pathlib import Path
 
 
-def main() -> int:
-    bot_dir = Path(os.environ.get("MAKEFUN_BOT_DIR", "/bot"))
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    src = bot_dir / "PREDICTED.json"
-    dst = output_dir / "PREDICTED.json"
+def receipt_source() -> Path:
+    bot_home = os.environ.get("MAKEFUN_BOT_DIR", "/bot")
+    return Path(bot_home) / "PREDICTED.json"
+
+
+def receipt_destination() -> Path:
+    out_home = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return Path(out_home) / "PREDICTED.json"
+
+
+def deliver_receipt() -> int:
+    source = receipt_source()
+    destination = receipt_destination()
+    destination.parent.mkdir(parents=True, exist_ok=True)
     try:
-        shutil.copyfile(src, dst)
-    except OSError as exc:
-        print(f"PREDICTED.json could not be copied from {bot_dir}: {exc}", file=sys.stderr)
+        shutil.copyfile(source, destination)
+    except OSError as error:
+        print(f"could not deliver {source} to {destination}: {error}", file=sys.stderr)
         return 1
+    print(f"delivered bind receipt to {destination}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(deliver_receipt())
