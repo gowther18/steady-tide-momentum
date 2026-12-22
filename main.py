@@ -1,8 +1,7 @@
-"""Steady Tide Momentum sandbox entrypoint.
+"""Entrypoint for Steady Tide Momentum.
 
-The live bot trades from the entrant's own machine; this offline
-sandbox only has to hand the bind receipt to the scorer, so it copies
-PREDICTED.json into the output folder and reports the result.
+Copies the prepared PREDICTED.json payload from the bot directory
+into the output directory expected by the evaluation harness.
 """
 
 import os
@@ -11,28 +10,22 @@ import sys
 from pathlib import Path
 
 
-def receipt_source() -> Path:
-    bot_home = os.environ.get("MAKEFUN_BOT_DIR", "/bot")
-    return Path(bot_home) / "PREDICTED.json"
+def main() -> int:
+    bot_dir = Path(os.environ.get("MAKEFUN_BOT_DIR", "/bot"))
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    source = bot_dir / "PREDICTED.json"
+    destination = output_dir / "PREDICTED.json"
 
-
-def receipt_destination() -> Path:
-    out_home = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    return Path(out_home) / "PREDICTED.json"
-
-
-def deliver_receipt() -> int:
-    source = receipt_source()
-    destination = receipt_destination()
-    destination.parent.mkdir(parents=True, exist_ok=True)
     try:
+        output_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
-    except OSError as error:
-        print(f"could not deliver {source} to {destination}: {error}", file=sys.stderr)
+    except OSError as exc:
+        print(f"Failed to copy PREDICTED.json: {exc}", file=sys.stderr)
         return 1
-    print(f"delivered bind receipt to {destination}")
+
+    print(f"PREDICTED.json copied to {destination}")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(deliver_receipt())
+    sys.exit(main())
