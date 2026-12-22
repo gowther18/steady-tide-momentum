@@ -15,7 +15,7 @@ steady instead of chasing lottery returns:
   squashed to [-1, 1].
 - **Sizing**: target notional per symbol is a fixed equity fraction
   (BTC 13%, ETH 10%, SOL 7%) times the signal; gross exposure stays under
-  ~30% of equity. Rebalances smaller than 1.5% of equity are skipped to
+  ~30% of equity. Rebalances smaller than 0.4% of equity are skipped to
   avoid churn.
 - **Per-split guards**: at +0.45% within a 12-hour split the bot flattens
   and sits out the rest of that split (profit lock); at -0.35% it flattens,

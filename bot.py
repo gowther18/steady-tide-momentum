@@ -40,7 +40,7 @@ SPLIT_STARTS = [
 ]
 PROFIT_LOCK = 0.0045   # +0.45% in a split -> flatten, sit out the split
 LOSS_BRAKE = -0.0035   # -0.35% in a split -> flatten, pause, resume half size
-MIN_DELTA_FRAC = 0.015  # ignore rebalances smaller than 1.5% of equity
+MIN_DELTA_FRAC = 0.004  # ignore rebalances smaller than 0.4% of equity
 MIN_TAGGED_ORDERS = 16  # comfortably above the 10-fill / 80%-tagged gates
 
 
@@ -92,7 +92,7 @@ def signal(closes: list[float]) -> float:
     fast, slow = ema(closes, 6), ema(closes, 18)
     spread = (fast - slow) / slow
     mom_1h = closes[-1] / closes[-5] - 1.0
-    raw = spread * 60.0 + mom_1h * 25.0
+    raw = spread * 140.0 + mom_1h * 60.0
     return max(-1.0, min(1.0, raw))
 
 
